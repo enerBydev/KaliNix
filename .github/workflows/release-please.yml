@@ -7,11 +7,13 @@ name: release-please
 #
 # 1) El PR de release lo crea GITHUB_TOKEN → GitHub RETIENE su run de CI
 #    (conclusion=action_required) y los checks requeridos (L0, L1+L2) nunca se
-#    reportan → el PR queda BLOCKED y no se puede mergear. Se resuelve
-#    aprobando el run por API (actions: write) y activando auto-merge.
+#    reportan → el PR queda BLOCKED. Se resuelve aprobando el run por API
+#    (actions: write) y esperando a que el CI esté verde.
 #
-# 2) El merge lo ejecuta GitHub (auto-merge), NO el token → el push a main
-#    dispara este workflow otra vez → release-please crea el tag vX.Y.Z.
+# 2) El merge se hace CON EL TOKEN (gh pr merge --squash), NO con auto-merge:
+#    el auto-merge de GitHub NO dispara workflows (medido: 0 runs para el commit
+#    del merge), mientras que el merge con token SÍ dispara el push a main →
+#    release-please se ejecuta de nuevo → crea el tag vX.Y.Z + la Release.
 #
 # 3) El tag lo crea GITHUB_TOKEN → un tag creado por token NO dispara el
 #    trigger 'push: tags' de release.yml. Por eso release.yml tiene además
@@ -39,10 +41,6 @@ jobs:
         with:
           config-file: .github/release-please-config.json
           manifest-file: .github/release-please-manifest.json
-          # Evita que la action intente crear la Release de GitHub (falla por
-          # permisos del GITHUB_TOKEN). Solo crea el TAG al mergear el PR.
-          # La Release la crea release.yml (disparado por workflow_dispatch).
-          skip-github-release: true
 
       # El PR de release lo crea GITHUB_TOKEN → GitHub RETIENE su run de CI
       # (conclusion=action_required) y los checks requeridos (L0, L1+L2) nunca se
@@ -107,15 +105,14 @@ jobs:
 
       # Un tag creado por GITHUB_TOKEN no dispara 'push: tags'. Se despacha
       # release.yml explícitamente sobre el tag recién creado.
-      # Con skip-github-release: true, release_created=false pero tag_name
-      # SÍ está disponible. Disparamos si hay tag_name.
       - name: Disparar release.yml para el tag recién creado
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.rp.outputs.tag_name }}"
-          echo "release-please: tag_name=${TAG:-<ninguno>}"
-          if [[ -z "$TAG" ]]; then
+          CREATED="${{ steps.rp.outputs.release_created }}"
+          echo "release-please: release_created=$CREATED tag_name=${TAG:-<ninguno>}"
+          if [[ -z "$TAG" || "$CREATED" != "true" ]]; then
             echo "release-please no creó ningún tag en esta ejecución: nada que publicar"
             exit 0
           fi
