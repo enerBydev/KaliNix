@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/enerBydev/KaliNix/compare/v0.2.0...v0.2.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **ci:** esperar conclusión real del CI antes de mergear (evita carrera action_required→success en gh run watch; run 46464403309) ([7a65f43](https://github.com/enerBydev/KaliNix/commit/7a65f430dc125b42f7eb4513dd425346210ed123))
+* **ci:** esperar solo conclusión TERMINAL real del CI (success/fallo), no estados transitorios ni conclusion vacía ([b4391b4](https://github.com/enerBydev/KaliNix/commit/b4391b4ac0f6d6fe182a3acc1cb3acdb7db542af))
+
 ## [0.2.0](https://github.com/enerBydev/secforge/compare/v0.1.1...v0.2.0) (2026-12-02)
 
 
