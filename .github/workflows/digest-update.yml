@@ -134,7 +134,21 @@ jobs:
       - name: Mergear solo si el CI está verde
         if: steps.pr.outputs.pull-request-number != ''
         run: |
-          gh run watch "${{ steps.ci.outputs.run_id }}" --exit-status --interval 20
+          RUN_ID="${{ steps.ci.outputs.run_id }}"
+          # Gotcha (carrera real, run 46464403309): tras aprobar el run retenido,
+          # `gh run watch --exit-status` puede ejecutarse ANTES de que GitHub lo
+          # marque como re-ejecutándose → ve 'action_required' y aborta aunque el
+          # run acabe en success. Esperar una conclusión REAL (no action_required).
+          for _ in $(seq 1 120); do
+            STATUS="$(gh run view "$RUN_ID" --json status --jq '.status')"
+            CONCLUSION="$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion // ""')"
+            if [[ "$STATUS" == "completed" && "$CONCLUSION" != "action_required" ]]; then
+              echo "CI terminado: $CONCLUSION"
+              [[ "$CONCLUSION" == "success" ]] && break
+              echo "ROJO: el CI falló ($CONCLUSION)"; exit 1
+            fi
+            sleep 5
+          done
           PR="${{ steps.pr.outputs.pull-request-number }}"
           [[ -n "$PR" ]] || { echo "ROJO: PR no encontrado"; exit 1; }
           gh pr merge "$PR" --squash

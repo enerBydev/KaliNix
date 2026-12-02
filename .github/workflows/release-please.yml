@@ -91,9 +91,21 @@ jobs:
             sleep 2
           done
 
-          # Esperar a que el CI termine (ya aprobado, pasará a completed/success).
+          # Esperar a que el CI termine. Gotcha (carrera real, run 46464403309):
+          # `gh run watch --exit-status` ejecutado justo tras aprobar puede ver
+          # 'action_required' antes de que GitHub marque el run como re-ejecutándose
+          # y abortar aunque acabe en success. Esperar una conclusión REAL.
           echo "Esperando a que el CI termine..."
-          gh run watch "$RUN_ID" --exit-status --interval 20
+          for _ in $(seq 1 120); do
+            STATUS="$(gh run view "$RUN_ID" --json status --jq '.status')"
+            CONCLUSION="$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion // ""')"
+            if [[ "$STATUS" == "completed" && "$CONCLUSION" != "action_required" ]]; then
+              echo "CI terminado: $CONCLUSION"
+              [[ "$CONCLUSION" == "success" ]] && break
+              echo "ROJO: el CI del PR de release falló ($CONCLUSION)"; exit 1
+            fi
+            sleep 5
+          done
 
           # Mergear CON EL TOKEN (no auto-merge).
           echo "Mergeando el PR #$PR con GITHUB_TOKEN..."
