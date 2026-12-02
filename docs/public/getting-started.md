@@ -12,7 +12,7 @@ construidas con Nix. Puedes consumirlas de tres formas: como **imagen Docker**
 Las imágenes están publicadas en GHCR con pull anónimo:
 
 ```bash
-docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.2.0
 ```
 
 Tags disponibles por variante: `vX.Y.Z` (versión exacta), `vX.Y`, `vX` y
@@ -22,7 +22,7 @@ Las herramientas Nix viven en `/nix/store` y se exponen por `PATH`. La base Kali
 sigue siendo auténtica: puedes instalar en runtime lo que nixpkgs no empaqueta:
 
 ```bash
-docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1 \
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.2.0 \
   -c 'apt update && apt install -y beef-xss'
 ```
 
@@ -34,7 +34,7 @@ En el `flake.nix` de tu proyecto:
 
 ```nix
 {
-  inputs.kalinix.url = "github:enerBydev/KaliNix?ref=v0.1.1";
+  inputs.kalinix.url = "github:enerBydev/KaliNix?ref=v0.2.0";
 
   outputs = { self, kalinix }: {
     devShells.x86_64-linux.pentest = kalinix.devShells.x86_64-linux.web;

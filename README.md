@@ -9,7 +9,8 @@ estaciones de trabajo de pentesting.
 
 ## Estado
 
-**Funcional en CI/publicación.** Releases publicadas: `v0.1.0`, `v0.1.1`.
+**Funcional en CI/publicación.** Releases publicadas: `v0.1.0`, `v0.1.1`, `v0.2.0`
+(última; primera con el nombre **KaliNix** y las imágenes `kalinix-*`).
 
 - [x] Esqueleto del repo, presets, imágenes, tests, CI/CD definidos
 - [x] Base Kali anclada por digest (bump semanal automatizado vía PR)
@@ -29,13 +30,13 @@ estaciones de trabajo de pentesting.
 
 ```bash
 # Imagen Docker (pull anónimo, sin Nix)
-docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.2.0
 ```
 
 ```nix
 # devShell como flake input
 {
-  inputs.kalinix.url = "github:enerBydev/KaliNix?ref=v0.1.1";
+  inputs.kalinix.url = "github:enerBydev/KaliNix?ref=v0.2.0";
   outputs = { self, kalinix }: {
     devShells.x86_64-linux.pentest = kalinix.devShells.x86_64-linux.web;
   };
@@ -68,7 +69,7 @@ rkhunter, responder, netexec, peass…) se instalan **en runtime** dentro del
 contenedor, que sigue siendo un Kali auténtico:
 
 ```bash
-docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1 -c 'apt update && apt install -y beef-xss'
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.2.0 -c 'apt update && apt install -y beef-xss'
 ```
 
 Matriz por herramienta: [docs/public/toolchain-matrix.md](docs/public/toolchain-matrix.md).
