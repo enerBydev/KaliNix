@@ -10,10 +10,11 @@ name: release-please
 #    reportan → el PR queda BLOCKED. Se resuelve aprobando el run por API
 #    (actions: write) y esperando a que el CI esté verde.
 #
-# 2) El merge se hace CON EL TOKEN (gh pr merge --squash), NO con auto-merge:
-#    el auto-merge de GitHub NO dispara workflows (medido: 0 runs para el commit
-#    del merge), mientras que el merge con token SÍ dispara el push a main →
-#    release-please se ejecuta de nuevo → crea el tag vX.Y.Z + la Release.
+# 2) El merge se hace CON EL TOKEN (gh pr merge --squash). OJO: un push/merge
+#    hecho con GITHUB_TOKEN NO dispara workflows (medido: 0 runs para el commit
+#    del merge). Por eso, tras mergear, se RELANZA release-please con
+#    workflow_dispatch (que SÍ se dispara con GITHUB_TOKEN): en esa nueva
+#    ejecución la action detecta el PR mergeado y crea el tag vX.Y.Z + Release.
 #
 # 3) El tag lo crea GITHUB_TOKEN → un tag creado por token NO dispara el
 #    trigger 'push: tags' de release.yml. Por eso release.yml tiene además
@@ -47,10 +48,9 @@ jobs:
       # reportan → el PR queda BLOCKED. Se resuelve sin PAT:
       #   1) Aprobar el run por API (actions: write) para que L0 y L1+L2 pasen.
       #   2) Esperar a que el CI esté verde.
-      #   3) Mergear con GITHUB_TOKEN (gh pr merge --squash) → SÍ dispara push
-      #      a main → release-please se ejecuta de nuevo → crea el tag vX.Y.Z.
-      #      (El auto-merge de GitHub NO dispara workflows; mergear con token SÍ).
-      - name: Aprobar CI retenido, esperar verde y mergear (token → push → tag)
+      #   3) Mergear con GITHUB_TOKEN y RELANZAR release-please por
+      #      workflow_dispatch (el merge con token no dispara workflows).
+      - name: Aprobar CI retenido, esperar verde, mergear y relanzar release-please
         run: |
           BRANCH="release-please--branches--main"
           PR="$(gh pr list --state open --head "$BRANCH" \
@@ -95,11 +95,20 @@ jobs:
           echo "Esperando a que el CI termine..."
           gh run watch "$RUN_ID" --exit-status --interval 20
 
-          # Mergear CON EL TOKEN (no auto-merge): el push a main dispara
-          # release-please → crea el tag vX.Y.Z → lo despachamos aquí mismo.
-          echo "Mergeando el PR #$PR con GITHUB_TOKEN (dispara push)..."
+          # Mergear CON EL TOKEN (no auto-merge).
+          echo "Mergeando el PR #$PR con GITHUB_TOKEN..."
           gh pr merge "$PR" --squash
-          echo "PR #$PR mergeado; release-please se disparará por push a main"
+          echo "PR #$PR mergeado"
+
+          # Un merge hecho con GITHUB_TOKEN NO dispara workflows (medido: 0 runs
+          # para el commit del merge). Para que release-please cree el tag hay
+          # que relanzarlo explícitamente por workflow_dispatch (SÍ se dispara
+          # con GITHUB_TOKEN): la action detectará el PR mergeado y creará el
+          # tag vX.Y.Z + la Release, y este mismo workflow despachará release.yml.
+          echo "Relanzando release-please por workflow_dispatch para crear el tag..."
+          gh workflow run release-please.yml --ref main
+          echo "release-please relanzado (workflow_dispatch sobre main)" \
+            >> "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
