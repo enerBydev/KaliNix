@@ -138,17 +138,21 @@ jobs:
           # Gotcha (carrera real, run 46464403309): tras aprobar el run retenido,
           # `gh run watch --exit-status` puede ejecutarse ANTES de que GitHub lo
           # marque como re-ejecutándose → ve 'action_required' y aborta aunque el
-          # run acabe en success. Esperar una conclusión REAL (no action_required).
+          # run acabe en success. Y una lectura suelta puede devolver conclusion
+          # vacía en transición. Esperar SOLO una conclusión TERMINAL real.
           for _ in $(seq 1 120); do
-            STATUS="$(gh run view "$RUN_ID" --json status --jq '.status')"
             CONCLUSION="$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion // ""')"
-            if [[ "$STATUS" == "completed" && "$CONCLUSION" != "action_required" ]]; then
-              echo "CI terminado: $CONCLUSION"
-              [[ "$CONCLUSION" == "success" ]] && break
-              echo "ROJO: el CI falló ($CONCLUSION)"; exit 1
-            fi
-            sleep 5
+            case "$CONCLUSION" in
+              success)
+                echo "CI verde"; break ;;
+              failure|cancelled|timed_out|startup_failure)
+                echo "ROJO: el CI falló ($CONCLUSION)"; exit 1 ;;
+              *)
+                # queued / in_progress / action_required / vacío → seguir esperando
+                sleep 5 ;;
+            esac
           done
+          [[ "$CONCLUSION" == "success" ]] || { echo "ROJO: CI sin conclusión en el tiempo límite"; exit 1; }
           PR="${{ steps.pr.outputs.pull-request-number }}"
           [[ -n "$PR" ]] || { echo "ROJO: PR no encontrado"; exit 1; }
           gh pr merge "$PR" --squash
