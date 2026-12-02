@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/enerBydev/secforge/compare/v0.1.1...v0.2.0) (2026-12-02)
+
+
+### Features
+
+* **rebrand:** secforge → KaliNix + reorganización de documentación y estructura del repo ([fb1a1ba](https://github.com/enerBydev/secforge/commit/fb1a1bacbc333303cc0c2e42be8c1f3b71c11df8))
+
 ## [0.1.1](https://github.com/enerBydev/secforge/compare/v0.1.0...v0.1.1) (2026-11-18)
 
 
