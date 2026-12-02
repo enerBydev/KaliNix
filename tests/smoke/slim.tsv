@@ -1,4 +1,4 @@
-# secforge-slim — manifest de smoke test (L2)
+# kalinix-slim — manifest de smoke test (L2)
 # Formato: herramienta<TAB>comando_de_verificación
 nmap	nmap --version | grep -q Nmap
 tcpdump	tcpdump --version | grep -q tcpdump

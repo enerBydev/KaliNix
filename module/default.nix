@@ -1,8 +1,8 @@
 # Módulo NixOS: estación de trabajo de pentesting declarativa.
 #
 # Uso en configuration.nix del host:
-#   imports = [ secforge.nixosModules.default ];
-#   secforge.pentesting = {
+#   imports = [ kalinix.nixosModules.default ];
+#   kalinix.pentesting = {
 #     enable = true;
 #     categories = {
 #       network = true;
@@ -17,12 +17,12 @@
   ...
 }:
 let
-  cfg = config.secforge.pentesting;
+  cfg = config.kalinix.pentesting;
   presets = import ../presets { inherit pkgs; };
 in
 {
-  options.secforge.pentesting = {
-    enable = lib.mkEnableOption "toolchain de ciberseguridad secforge";
+  options.kalinix.pentesting = {
+    enable = lib.mkEnableOption "toolchain de ciberseguridad kalinix";
 
     categories = lib.mkOption {
       description = "Qué presets de herramientas instalar en el sistema";

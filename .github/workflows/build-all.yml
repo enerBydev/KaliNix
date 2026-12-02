@@ -69,7 +69,7 @@ jobs:
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
-          name: secforge
+          name: kalinix
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
         # Sin token (forks, o hasta configurarlo) el job no debe romperse.
         continue-on-error: true
@@ -78,7 +78,7 @@ jobs:
         id: build
         run: |
           V=${{ matrix.variant }}
-          TAR=$(nix build .#kali-$V --no-link --print-out-paths)
+          TAR=$(nix build .#kalinix-$V --no-link --print-out-paths)
           # Hash que nix registró al terminar el build — debe seguir coincidiendo.
           nix store verify "$TAR"
           H1=$(sha256sum "$TAR" | awk '{print $1}')
@@ -88,7 +88,7 @@ jobs:
           echo "tar=$TAR" >> "$GITHUB_OUTPUT"
           echo "hash=$H1" >> "$GITHUB_OUTPUT"
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
-          echo "$H1  secforge-$V.tar.gz" > "sha256-$V.txt"
+          echo "$H1  kalinix-$V.tar.gz" > "sha256-$V.txt"
           {
             echo "### $V"
             echo '- tar: `'"$TAR"'`'
@@ -105,7 +105,7 @@ jobs:
           FIRST='${{ steps.build.outputs.tar }}'
           FIRST_H='${{ steps.build.outputs.hash }}'
           nix store delete "$FIRST"
-          SECOND=$(nix build .#kali-$V --no-link --print-out-paths)
+          SECOND=$(nix build .#kalinix-$V --no-link --print-out-paths)
           SECOND_H=$(sha256sum "$SECOND" | awk '{print $1}')
           echo "hash 1: $FIRST_H"
           echo "hash 2: $SECOND_H"
@@ -122,12 +122,12 @@ jobs:
           fi
 
       - name: Smoke L2 obligatorio
-        run: RUNTIME=docker bash tests/smoke.sh "secforge-${{ matrix.variant }}:nix" "tests/smoke/${{ matrix.variant }}.tsv"
+        run: RUNTIME=docker bash tests/smoke.sh "kalinix-${{ matrix.variant }}:nix" "tests/smoke/${{ matrix.variant }}.tsv"
 
       - name: Subir tar + sha256 como artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: secforge-${{ matrix.variant }}-tar
+          name: kalinix-${{ matrix.variant }}-tar
           path: |
             ${{ steps.build.outputs.tar }}
             sha256-${{ matrix.variant }}.txt

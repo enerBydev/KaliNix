@@ -26,7 +26,7 @@ if [[ "$LEVEL" == "L2" || "$LEVEL" == "all" ]]; then
   for manifest in tests/smoke/*.tsv; do
     variant="$(basename "$manifest" .tsv)"
     [[ "$variant" == "full" ]] && continue  # full se cubre por sus variantes
-    run "L2 smoke $variant" bash tests/smoke.sh "localhost/secforge-${variant}:nix" "$manifest"
+    run "L2 smoke $variant" bash tests/smoke.sh "localhost/kalinix-${variant}:nix" "$manifest"
   done
 fi
 

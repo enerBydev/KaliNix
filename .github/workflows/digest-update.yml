@@ -67,14 +67,14 @@ jobs:
         if: steps.bump.outputs.changed == 'true'
         run: |
           LOG="$RUNNER_TEMP/build.err"
-          if ! nix build .#kali-slim 2>"$LOG"; then
+          if ! nix build .#kalinix-slim 2>"$LOG"; then
             GOT="$(grep -oP 'got:\s+\Ksha256-[A-Za-z0-9+/=]+' "$LOG" | head -1 || true)"
             if [[ -z "$GOT" ]]; then
               echo "ROJO: build falló y no se pudo extraer el hash esperado"; cat "$LOG"; exit 1
             fi
             echo "Hash de prefetch incorrecto; usando el calculado por Nix: $GOT"
             sed -i "s|sha256 = \".*\"|sha256 = \"${GOT}\"|" images/base.nix
-            nix build .#kali-slim
+            nix build .#kalinix-slim
           fi
 
       - name: Crear PR
@@ -86,7 +86,7 @@ jobs:
           title: 'chore(kali): bump snapshot digest semanal'
           body: |
             Actualización automática del digest de `kalilinux/kali-rolling`.
-            - El build de `kali-slim` ya fue validado en este PR (verde antes del merge).
+            - El build de `kalinix-slim` ya fue validado en este PR (verde antes del merge).
             - Si el CI falla, el merge no procederá.
           branch: chore/kali-digest-bump
           delete-branch: true

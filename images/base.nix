@@ -6,7 +6,7 @@
 #
 # Gotcha conocido: nix-prefetch-docker a veces devuelve un hash incorrecto;
 # si el build falla con "invalid hash", copiar el hash EXACTO que Nix sugiere
-# en el mensaje de error (ver docs/TROUBLESHOOTING.md).
+# en el mensaje de error (ver docs/public/troubleshooting.md).
 #
 # Estado: anclado al snapshot semanal del 2026-11-16 (digest 1ff4a2be...).
 { pkgs }:

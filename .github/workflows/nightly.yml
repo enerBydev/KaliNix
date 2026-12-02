@@ -31,14 +31,14 @@ jobs:
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
-          name: secforge
+          name: kalinix
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
         # Sin token configurado, best-effort: el nightly no debe romperse por esto.
         continue-on-error: true
-      - run: nix build .#kali-${{ matrix.variant }}
+      - run: nix build .#kalinix-${{ matrix.variant }}
       - run: |
           docker load < result
-          RUNTIME=docker bash tests/smoke.sh "secforge-${{ matrix.variant }}:nix" "tests/smoke/${{ matrix.variant }}.tsv"
+          RUNTIME=docker bash tests/smoke.sh "kalinix-${{ matrix.variant }}:nix" "tests/smoke/${{ matrix.variant }}.tsv"
 
   create-issue-if-red:
     needs: [rebuild-all]
@@ -52,7 +52,7 @@ jobs:
             --title "ROJO nightly $(date -u +%F): rebuild/smoke falló" \
             --body "El build nocturno falló. Revisar el run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-          Causas probables (ver docs/TROUBLESHOOTING.md):
+          Causas probables (ver docs/public/troubleshooting.md):
           - Kali rolling cambió algo que rompe apt/smoke
           - nixpkgs-unstable actualizó un paquete y rompió una tool
           - Rotura de la propia toolchain (nixpkgs issue #240919, hashes de prefetch...)" \

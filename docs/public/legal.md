@@ -11,4 +11,4 @@ Este proyecto distribuye herramientas de auditoría de seguridad. Su uso está r
 Buenas prácticas por proyecto de cliente:
 - `security/scope.md`: qué se puede testear, ventanas de tiempo, contactos.
 - `security/targets.txt`: objetivos dentro del alcance.
-- `security/findings/`: hallazgos. NUNCA en secforge.
+- `security/findings/`: hallazgos. NUNCA en kalinix.

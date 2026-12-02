@@ -1,4 +1,4 @@
-# secforge-network — manifest de smoke test (L2)
+# kalinix-network — manifest de smoke test (L2)
 masscan	masscan --version 2>&1 | grep -qi masscan
 rustscan	rustscan --version 2>&1 | grep -qi rustscan
 arp-scan	arp-scan --version 2>&1 | head -1 | grep -qi arp-scan

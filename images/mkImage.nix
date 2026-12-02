@@ -1,6 +1,6 @@
-# Helper genérico de imágenes secforge.
+# Helper genérico de imágenes kalinix.
 #
-# Decisiones críticas (ver docs/TROUBLESHOOTING.md):
+# Decisiones críticas (ver docs/public/troubleshooting.md):
 # - buildLayeredImage (NO buildImage): buildImage (legacy) produjo capas
 #   grandes (~2 GB, preset redteam/metasploit) con diffID no determinista —
 #   `docker load` fallaba con "invalid diffID" y el digest cambiaba entre
@@ -39,7 +39,7 @@ pkgs.dockerTools.buildLayeredImage {
   # para contents el particionado es trivial y el tar es byte-reproducible (L4).
   maxLayers = 3;
   contents = [ tools ];
-  # GOTCHA (docs/TROUBLESHOOTING.md #5): buildLayeredImage fusiona `contents`
+  # GOTCHA (docs/public/troubleshooting.md #5): buildLayeredImage fusiona `contents`
   # en la raíz del layer vía symlinkJoin → crea un /bin REAL que tapa el
   # symlink usr-merge /bin → /usr/bin de la base Debian/Kali y rompe
   # /bin/sh. Se restaura el symlink dentro del propio layer: la base queda

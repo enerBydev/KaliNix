@@ -1,99 +1,84 @@
-# secforge
+# KaliNix
 
 Toolchains de ciberseguridad sobre **base Kali Linux real**, construidas con Nix:
-imágenes Docker reproducibles, devShells declarativos y un módulo NixOS para estaciones de trabajo de pentesting.
+imágenes Docker reproducibles, devShells declarativos y un módulo NixOS para
+estaciones de trabajo de pentesting.
 
-> ⚠️ **Uso responsable**: solo ejecuta pruebas contra sistemas que poseas o donde tengas **autorización escrita**. Ver [docs/LEGAL.md](docs/LEGAL.md).
+> ⚠️ **Uso responsable**: solo ejecuta pruebas contra sistemas que poseas o donde
+> tengas **autorización escrita**. Ver [docs/public/legal.md](docs/public/legal.md).
 
 ## Estado
 
+**Funcional en CI/publicación.** Releases publicadas: `v0.1.0`, `v0.1.1`.
+
 - [x] Esqueleto del repo, presets, imágenes, tests, CI/CD definidos
-- [x] Bootstrap del digest de Kali (anclado al snapshot del 2026-11-16)
+- [x] Base Kali anclada por digest (bump semanal automatizado vía PR)
 - [x] L0 en verde: `nix flake check` + statix + deadnix + nixfmt
 - [x] Build + smoke L2 en CI para las 9 variantes (`build-all` y `nightly`)
 - [x] Imágenes publicadas en GHCR con tags `vX.Y.Z`, `vX.Y`, `vX` y `sha-<commit>`
+- [x] Rebuild determinista (L4) en 9/9; 7/9 byte-idénticas entre runs
+- [x] Versionado y changelog automatizados (`release-please`, modo manifest)
+- [ ] Demo L3 (DVWA) — requiere máquina sana para el runtime de Docker
+- [ ] DevShells consumidos desde un segundo repo
+- [ ] Módulo NixOS validado con VM de prueba
+- [ ] `web`/`full` byte-reproducibles entre runs (issue #5: colisión `dbus`/`dbus-lib`)
+
+`v1.0.0` queda reservada para el hito final del plan.
+
+## Consumo rápido
+
+```bash
+# Imagen Docker (pull anónimo, sin Nix)
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1
+```
+
+```nix
+# devShell como flake input
+{
+  inputs.kalinix.url = "github:enerBydev/KaliNix?ref=v0.1.1";
+  outputs = { self, kalinix }: {
+    devShells.x86_64-linux.pentest = kalinix.devShells.x86_64-linux.web;
+  };
+}
+```
+
+Guía completa (imagen, devShell, módulo NixOS, construcción desde el repo):
+**[docs/public/getting-started.md](docs/public/getting-started.md)**.
 
 ## Imágenes producidas
 
 | Paquete (flake) | Imagen | Contenido |
 |---|---|---|
-| `kali-slim` | `secforge-slim:nix` | base Kali + núcleo de auditoría |
-| `kali-network` | `secforge-network:nix` | + red/enumeración |
-| `kali-web` | `secforge-web:nix` | + web (sqlmap, nikto, burpsuite…) |
-| `kali-password` | `secforge-password:nix` | + cracking (hashcat, john, hydra…) |
-| `kali-recon` | `secforge-recon:nix` | + OSINT (amass, subfinder…) |
-| `kali-forensics` | `secforge-forensics:nix` | + forense (binwalk, sleuthkit…) |
-| `kali-blueteam` | `secforge-blueteam:nix` | + defensa (lynis, suricata, yara, zeek) |
-| `kali-redteam` | `secforge-redteam:nix` | + explotación (metasploit, impacket…) |
-| `kali-full` | `secforge-full:nix` | todo lo anterior |
+| `kalinix-slim` | `kalinix-slim:nix` | base Kali + núcleo de auditoría |
+| `kalinix-network` | `kalinix-network:nix` | + red/enumeración |
+| `kalinix-web` | `kalinix-web:nix` | + web (sqlmap, nikto, burpsuite…) |
+| `kalinix-password` | `kalinix-password:nix` | + cracking (hashcat, john, hydra…) |
+| `kalinix-recon` | `kalinix-recon:nix` | + OSINT (amass, subfinder…) |
+| `kalinix-forensics` | `kalinix-forensics:nix` | + forense (binwalk, sleuthkit…) |
+| `kalinix-blueteam` | `kalinix-blueteam:nix` | + defensa (lynis, suricata, yara, zeek) |
+| `kalinix-redteam` | `kalinix-redteam:nix` | + explotación (metasploit, impacket…) |
+| `kalinix-full` | `kalinix-full:nix` | todo lo anterior |
 
-## Bootstrap (primera vez)
+Detalle, smoke L2 y reproducibilidad: [docs/public/images.md](docs/public/images.md).
 
-1. Instalar Nix (multiusuario) y arrancar Docker/podman.
-2. Anclar el digest actual de Kali:
-   ```bash
-   nix run nixpkgs#nix-prefetch-docker -- \
-     --image-name kalilinux/kali-rolling --image-tag latest --arch amd64 --os linux
-   # pegar los dos valores en images/base.nix
-   ```
-3. Formatear y verificar:
-   ```bash
-   nix fmt
-   nix flake check
-   ```
-4. Primera imagen + smoke:
-   ```bash
-   nix build .#kali-slim
-   podman load < result            # o: docker load < result
-   bash tests/smoke.sh secforge-slim:nix tests/smoke/slim.tsv
-   ```
+## El hueco de herramientas (apt en runtime)
 
-## Consumo
-
-### Como imagen (clientes sin Nix)
+nixpkgs no empaqueta el 100 % de Kali. Las herramientas ausentes (BeEF, OpenVAS,
+rkhunter, responder, netexec, peass…) se instalan **en runtime** dentro del
+contenedor, que sigue siendo un Kali auténtico:
 
 ```bash
-docker run -it ghcr.io/<owner>/secforge-web:v1.0.0
+docker run -it ghcr.io/enerbydev/kalinix-web:v0.1.1 -c 'apt update && apt install -y beef-xss'
 ```
 
-### Como flake input (consumo Nix)
-
-```nix
-# flake.nix del proyecto del cliente
-{
-  inputs.secforge.url = "github:<owner>/secforge?ref=v1.0.0";
-  outputs = { self, secforge }: {
-    devShells.x86_64-linux.pentest = secforge.devShells.x86_64-linux.web;
-  };
-}
-```
-
-### Como estación de trabajo NixOS
-
-```nix
-imports = [ secforge.nixosModules.default ];
-secforge.pentesting = {
-  enable = true;
-  categories = { network = true; web = true; };
-};
-```
-
-## El hueco de herramientas (kali-rolling vía apt en runtime)
-
-nixpkgs no empaqueta el 100% de Kali (ver [docs/toolchain-matrix.md](docs/toolchain-matrix.md)).
-Las herramientas ausentes (BeEF, OpenVAS, rkhunter, responder, netexec, peass…)
-se instalan **en runtime** dentro del contenedor, que sigue siendo un Kali auténtico:
-
-```bash
-docker run -it secforge-web:nix -c 'apt update && apt install -y beef-xss'
-```
+Matriz por herramienta: [docs/public/toolchain-matrix.md](docs/public/toolchain-matrix.md).
 
 ## Documentación
 
-- [Matriz de toolchain](docs/toolchain-matrix.md) — origen y estado por herramienta
-- [Licencias unfree](docs/LICENSES.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md) — gotchas conocidos y sus soluciones
-- [Legal](docs/LEGAL.md)
+- **[docs/public/](docs/public/README.md)** — guías de inicio, imágenes, CI/CD,
+  matriz de toolchain, troubleshooting, legal y licencias.
+- `docs/internal/` — documentación interna (submódulo privado `KaliNix-docs`:
+  forense de hardware del entorno de desarrollo, plan maestro y evidencia de CI).
 
 ## CI/CD
 
@@ -101,7 +86,10 @@ docker run -it secforge-web:nix -c 'apt update && apt install -y beef-xss'
 |---|---|---|
 | `ci` | PR/push | L0 + build slim + smoke |
 | `build-all` | manual | build + verificación + smoke de las 9 variantes, L4 y artifacts (evidencia) |
-| `release` | tag `v*` | verifica → smoke → publica las 9 imágenes en GHCR (`vX.Y.Z`, `vX.Y`, `vX`, `sha-<commit>`) → GitHub Release |
+| `release` | tag `v*` / dispatch | verifica → smoke → publica las 9 imágenes en GHCR (`vX.Y.Z`, `vX.Y`, `vX`, `sha-<commit>`) → GitHub Release |
 | `nightly` | diario | rebuild completo + smoke; abre issue si algo se pone rojo |
 | `digest-update` | semanal | PR con el nuevo digest de Kali; el CI se aprueba y se mergea solo si está verde |
-| `release-please` | push a main | PR de release SemVer; al mergearlo crea el tag `vX.Y.Z` |
+| `release-please` | push a main | PR de release SemVer; al mergearlo crea el tag `vX.Y.Z` y despacha `release.yml` |
+
+Todo el pipeline corre en GitHub Actions; no depende de la máquina local para
+builds, hashes ni publicación. Detalle: [docs/public/ci-cd.md](docs/public/ci-cd.md).

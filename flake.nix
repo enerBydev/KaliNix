@@ -1,12 +1,12 @@
 {
-  description = "secforge — toolchains de ciberseguridad sobre base Kali anclada (imágenes Docker + devShells + módulo NixOS)";
+  description = "kalinix — toolchains de ciberseguridad sobre base Kali anclada (imágenes Docker + devShells + módulo NixOS)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
     { self, nixpkgs }:
     let
-      # Paquetes unfree permitidos — lista EXPLÍCITA y auditable (ver docs/LICENSES.md).
+      # Paquetes unfree permitidos — lista EXPLÍCITA y auditable (ver docs/public/licenses.md).
       # No usar allowUnfree = true global.
       unfreeAllowed = [
         "burpsuite"
@@ -90,61 +90,61 @@
           ];
         in
         {
-          kali-slim = mkImage {
-            name = "secforge-slim";
+          kalinix-slim = mkImage {
+            name = "kalinix-slim";
             presetPaths = combine [ "essential" ];
           };
-          kali-network = mkImage {
-            name = "secforge-network";
+          kalinix-network = mkImage {
+            name = "kalinix-network";
             presetPaths = combine [
               "essential"
               "network"
             ];
           };
-          kali-web = mkImage {
-            name = "secforge-web";
+          kalinix-web = mkImage {
+            name = "kalinix-web";
             presetPaths = combine [
               "essential"
               "web"
             ];
           };
-          kali-password = mkImage {
-            name = "secforge-password";
+          kalinix-password = mkImage {
+            name = "kalinix-password";
             presetPaths = combine [
               "essential"
               "password"
             ];
           };
-          kali-recon = mkImage {
-            name = "secforge-recon";
+          kalinix-recon = mkImage {
+            name = "kalinix-recon";
             presetPaths = combine [
               "essential"
               "recon"
             ];
           };
-          kali-forensics = mkImage {
-            name = "secforge-forensics";
+          kalinix-forensics = mkImage {
+            name = "kalinix-forensics";
             presetPaths = combine [
               "essential"
               "forensics"
             ];
           };
-          kali-blueteam = mkImage {
-            name = "secforge-blueteam";
+          kalinix-blueteam = mkImage {
+            name = "kalinix-blueteam";
             presetPaths = combine [
               "essential"
               "blueteam"
             ];
           };
-          kali-redteam = mkImage {
-            name = "secforge-redteam";
+          kalinix-redteam = mkImage {
+            name = "kalinix-redteam";
             presetPaths = combine [
               "essential"
               "redteam"
             ];
           };
-          kali-full = mkImage {
-            name = "secforge-full";
+          kalinix-full = mkImage {
+            name = "kalinix-full";
             presetPaths = combine allCategories;
           };
         }

@@ -1,5 +1,5 @@
 # Núcleo de auditoría presente en TODAS las imágenes (equivalente ligero de kali-linux-headless).
-# Origen: nixpkgs nativo. Ver docs/toolchain-matrix.md para justificación por herramienta.
+# Origen: nixpkgs nativo. Ver docs/public/toolchain-matrix.md para justificación por herramienta.
 { pkgs }:
 with pkgs;
 [

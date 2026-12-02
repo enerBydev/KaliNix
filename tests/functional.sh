@@ -13,7 +13,7 @@ set -uo pipefail
 PORT="${PORT:-8080}"
 BASE="http://127.0.0.1:${PORT}"
 IMAGE_TARGET="${IMAGE_TARGET:-vulnerables/web-dvwa:latest}"
-IMAGE_TOOLS="${IMAGE_TOOLS:?Uso: functional.sh (export IMAGE_TOOLS=secforge-web:nix)}"
+IMAGE_TOOLS="${IMAGE_TOOLS:?Uso: functional.sh (export IMAGE_TOOLS=kalinix-web:nix)}"
 
 if command -v podman >/dev/null 2>&1 && [[ "${RUNTIME:-podman}" != docker ]]; then
   RT=(podman)
@@ -31,12 +31,12 @@ declare_result() {
 echo "» L3 — objetivo: DVWA en 127.0.0.1:${PORT} (runtime ${RT[0]})"
 
 # Levantar objetivo vulnerable
-"${RT[@]}" rm -f secforge-dvwa >/dev/null 2>&1
-if ! "${RT[@]}" run -d --name secforge-dvwa -p "${PORT}:80" "$IMAGE_TARGET" >/dev/null 2>&1; then
+"${RT[@]}" rm -f kalinix-dvwa >/dev/null 2>&1
+if ! "${RT[@]}" run -d --name kalinix-dvwa -p "${PORT}:80" "$IMAGE_TARGET" >/dev/null 2>&1; then
   echo "ROJO: no se pudo levantar el objetivo DVWA" >&2
   exit 2
 fi
-trap '"${RT[@]}" rm -f secforge-dvwa >/dev/null 2>&1' EXIT
+trap '"${RT[@]}" rm -f kalinix-dvwa >/dev/null 2>&1' EXIT
 
 # Esperar a que el servicio responda (máx 60s)
 ok=""
@@ -59,7 +59,7 @@ echo "$r" | grep -qiE "Nikto|Server:" && [[ $(echo "$r" | grep -c "+") -gt 0 ]] 
 
 # 3) sqlmap confirma inyección en login de DVWA
 #    (POST username/password con cookie de sesión + security=low)
-"${RT[@]}" exec secforge-dvwa bash -c 'bash /var/www/html/.setup.sh 2>/dev/null' >/dev/null 2>&1
+"${RT[@]}" exec kalinix-dvwa bash -c 'bash /var/www/html/.setup.sh 2>/dev/null' >/dev/null 2>&1
 curl -s -c /tmp/dvwa.jar "$BASE/login.php" >/dev/null
 curl -s -b /tmp/dvwa.jar -c /tmp/dvwa.jar "$BASE/login.php" | grep -o 'user_token" value="[^"]*"' | cut -d'"' -f4 >/tmp/token.txt
 TOKEN=$(cat /tmp/token.txt 2>/dev/null || echo "")
