@@ -12,8 +12,8 @@
 { pkgs }:
 pkgs.dockerTools.pullImage {
   imageName = "kalilinux/kali-rolling";
-  imageDigest = "sha256:84f3e2652478d27ec240743a5935be6948c409e099207f407517f7891ab56321";
-  sha256 = "sha256-RvZj2PNJSus248iDbRgm8hvemIYAwCJlY+pvURYFgAg=";
+  imageDigest = "sha256:a79b63a1439fb97f56f1029996d85769660f739127ea1137e7f633b95aed9b93";
+  sha256 = "sha256-4AonbGYtwg9mE20C863fS3p7BgCGLIyUl/Yokhs5Au0=";
   finalImageName = "kali";
   finalImageTag = "pinned";
 }
